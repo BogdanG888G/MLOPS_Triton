@@ -1,0 +1,53 @@
+name: "yolo_ensemble"
+platform: "ensemble"
+max_batch_size: 8
+
+input [
+  {
+    name: "images"
+    data_type: TYPE_FP32
+    dims: [3, 640, 480]
+  }
+]
+
+output [
+  {
+    name: "det_output"
+    data_type: TYPE_FP32
+    dims: [84, 6300]
+  },
+  {
+    name: "seg_output"
+    data_type: TYPE_FP32
+    dims: [84, 6300]
+  }
+]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "yolo_det"
+      model_version: -1
+      input_map {
+        key: "images"
+        value: "images"
+      }
+      output_map {
+        key: "output0"
+        value: "det_output" # Переименовываем выход внутренней модели во внешний выход ансамбля
+      }
+    },
+    {
+      model_name: "yolo_seg"
+      model_version: -1
+      input_map {
+        key: "images"
+        value: "images"
+      }
+      output_map {
+        key: "output0"
+        value: "seg_output"
+      }
+    }
+  ]
+}

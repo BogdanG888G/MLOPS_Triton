@@ -1,0 +1,28 @@
+name: "yolo_det"
+platform: "onnxruntime_onnx"
+max_batch_size: 8  # Теперь можно ставить любое число (2, 4, 8...)
+
+input [
+  {
+    name: "images"
+    data_type: TYPE_FP32
+    # УБИРАЕМ ПЕРВУЮ 1. Triton сам добавит batch dimension.
+    dims: [3, 640, 480] 
+  }
+]
+
+output [
+  {
+    name: "output0"
+    data_type: TYPE_FP32
+    # УБИРАЕМ ПЕРВУЮ 1.
+    dims: [84, 6300]
+  }
+]
+
+instance_group [
+  {
+    kind: KIND_CPU
+    count: 1
+  }
+]
